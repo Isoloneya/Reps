@@ -100,11 +100,10 @@ export default function TemplatesPage() {
           Шаблони тренувань
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Створіть власні тренувальні дні для миттєвого старту із підстановкою попередніх робочих ваг
+          Створіть тренувальні програми для миттєвого старту із підстановкою попередніх робочих ваг
         </p>
       </div>
 
-      {/* Create Template Form (AC-03 & AC-05) */}
       <form
         onSubmit={handleCreateTemplate}
         className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
@@ -127,7 +126,7 @@ export default function TemplatesPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Наприклад: День А — Груди та Спина"
+            placeholder="Назва шаблону"
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
           />
         </div>
@@ -211,7 +210,6 @@ export default function TemplatesPage() {
         </button>
       </form>
 
-      {/* Existing templates */}
       <div className="grid gap-4 md:grid-cols-2">
         {snapshot.templates.map((tpl) => (
           <div

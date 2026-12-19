@@ -48,7 +48,7 @@ export function SyncStatusBanner({
         <Text style={styles.sub}>
           {lastResult?.status === 'auth_required'
             ? 'Увійдіть у Профілі — локальні записи збережено'
-            : 'Offline-first SQLite активна'}
+            : 'Локальне сховище активне'}
         </Text>
       </View>
 

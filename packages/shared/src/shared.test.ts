@@ -18,8 +18,8 @@ import {
   type WorkoutSet,
 } from './index.js';
 
-describe('@reps/shared Zod validation schemas (AC-05)', () => {
-  it('validates weight range [0..1000] and 0.25 step', () => {
+describe('Схеми валідації даних', () => {
+  it('перевіряє діапазон ваги від 0 до 1000 та крок 0.25', () => {
     expect(weightSchema.safeParse(0).success).toBe(true);
     expect(weightSchema.safeParse(82.5).success).toBe(true);
     expect(weightSchema.safeParse(100.25).success).toBe(true);
@@ -30,7 +30,7 @@ describe('@reps/shared Zod validation schemas (AC-05)', () => {
     expect(weightSchema.safeParse(82.3).success).toBe(false);
   });
 
-  it('validates integer reps in [1..100]', () => {
+  it('перевіряє цілу кількість повторень від 1 до 100', () => {
     expect(repsSchema.safeParse(1).success).toBe(true);
     expect(repsSchema.safeParse(12).success).toBe(true);
     expect(repsSchema.safeParse(100).success).toBe(true);
@@ -40,7 +40,7 @@ describe('@reps/shared Zod validation schemas (AC-05)', () => {
     expect(repsSchema.safeParse(8.5).success).toBe(false);
   });
 
-  it('validates exercise and template names [2..60]', () => {
+  it('перевіряє довжину назв вправ та шаблонів від 2 до 60 символів', () => {
     expect(
       exerciseInputSchema.safeParse({
         name: 'А',
@@ -65,7 +65,7 @@ describe('@reps/shared Zod validation schemas (AC-05)', () => {
     ).toBe(false);
   });
 
-  it('enforces finished_at >= started_at on workouts (AC-04)', () => {
+  it('гарантує що час завершення тренування не передує часу початку', () => {
     const valid = workoutSchema.safeParse({
       id: '22222222-2222-4222-8222-222222222201',
       user_id: '33333333-3333-4333-8333-333333333301',
@@ -91,7 +91,7 @@ describe('@reps/shared Zod validation schemas (AC-05)', () => {
     expect(invalid.success).toBe(false);
   });
 
-  it('validates workout set input form', () => {
+  it('перевіряє форму введення підходу', () => {
     const parsed = workoutSetInputSchema.safeParse({
       weight: 92.5,
       reps: 8,
@@ -103,15 +103,15 @@ describe('@reps/shared Zod validation schemas (AC-05)', () => {
   });
 });
 
-describe('@reps/shared formulas (1RM & volume)', () => {
-  it('calculates Epley 1RM accurately', () => {
+describe('Формули одноповторного максимуму та обсягу', () => {
+  it('розраховує орієнтовний одноповторний максимум за Еплі', () => {
     expect(estimateOneRepMax(100, 1)).toBe(100);
     expect(estimateOneRepMax(100, 10)).toBe(133.33);
     expect(estimateOneRepMax(80, 5)).toBe(93.33);
     expect(estimateOneRepMax(0, 10)).toBe(0);
   });
 
-  it('calculates working volume while excluding warmups and deleted sets', () => {
+  it('рахує робочий обсяг без розминки та видалених підходів', () => {
     expect(calculateSetVolume(80, 8, 'working')).toBe(640);
     expect(calculateSetVolume(50, 10, 'warmup')).toBe(0);
 
@@ -133,7 +133,7 @@ describe('@reps/shared formulas (1RM & volume)', () => {
   });
 });
 
-describe('@reps/shared personal records, history lookup, and LWW conflict resolution', () => {
+describe('Особисті рекорди, попередні значення та вирішення конфліктів', () => {
   const exerciseId = '11111111-1111-4111-8111-111111111101';
   const userId = '33333333-3333-4333-8333-333333333301';
 
@@ -189,7 +189,7 @@ describe('@reps/shared personal records, history lookup, and LWW conflict resolu
     },
   ];
 
-  it('computes personal records and flags PR milestones on series', () => {
+  it('визначає особисті рекорди та позначає їх у часовому ряді', () => {
     const pr = computePersonalRecords(exerciseId, sets);
     expect(pr.maxWeight).toBe(85);
     expect(pr.maxSetVolume).toBe(680);
@@ -202,20 +202,20 @@ describe('@reps/shared personal records, history lookup, and LWW conflict resolu
     expect(series[1].maxWeight).toBe(85);
   });
 
-  it('aggregates weekly volume across ISO weeks', () => {
+  it('агрегує тижневий обсяг навантаження', () => {
     const weekly = aggregateWeeklyVolume(workouts, sets);
     expect(weekly).toHaveLength(2);
     expect(weekly[0].totalVolume).toBe(640);
     expect(weekly[1].totalVolume).toBe(680);
   });
 
-  it('retrieves previous completed exercise sets for auto-fill', () => {
+  it('повертає підходи попереднього тренування для підстановки', () => {
     const prev = getPreviousExerciseSets(exerciseId, workouts, sets);
     expect(prev).toHaveLength(1);
     expect(prev[0].weight).toBe(85);
   });
 
-  it('resolves sync conflicts using Last-Write-Wins (updated_at)', () => {
+  it('вирішує конфлікт за часом останньої зміни', () => {
     const local = { id: '1', weight: 90, updated_at: '2026-12-10T10:00:00.000Z' };
     const remote = { id: '1', weight: 92.5, updated_at: '2026-12-10T10:05:00.000Z' };
 

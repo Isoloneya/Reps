@@ -1,11 +1,5 @@
--- ============================================================================
--- Migration 0001: Core Schema, Integrity Constraints, LWW Triggers & Views
--- Covers: AC-04, AC-05, AC-06, AC-11, AC-13
--- ============================================================================
-
 create extension if not exists "pgcrypto";
 
--- 1. Exercises catalog & custom user exercises
 create table public.exercises (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid references auth.users(id) on delete cascade,
@@ -28,7 +22,6 @@ create table public.exercises (
 
 create index exercises_owner_updated_idx on public.exercises (owner_id, updated_at);
 
--- 2. Workout templates
 create table public.templates (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -40,7 +33,6 @@ create table public.templates (
 
 create index templates_user_updated_idx on public.templates (user_id, updated_at);
 
--- 3. Template exercises (ordered list with target sets)
 create table public.template_exercises (
   id uuid primary key default gen_random_uuid(),
   template_id uuid not null references public.templates(id) on delete cascade,
@@ -57,7 +49,6 @@ create unique index template_exercises_unique_pos_idx
   on public.template_exercises (template_id, position)
   where deleted_at is null;
 
--- 4. Workouts
 create table public.workouts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -74,7 +65,6 @@ create table public.workouts (
 create index workouts_user_updated_idx on public.workouts (user_id, updated_at);
 create index workouts_user_started_idx on public.workouts (user_id, started_at desc);
 
--- 5. Workout sets
 create table public.workout_sets (
   id uuid primary key default gen_random_uuid(),
   workout_id uuid not null references public.workouts(id) on delete cascade,
@@ -96,7 +86,6 @@ create table public.workout_sets (
   constraint workout_sets_note_len_chk check (note is null or char_length(note) <= 250)
 );
 
--- AC-04: Unique set position per exercise within a workout (active rows)
 create unique index workout_sets_unique_pos_idx
   on public.workout_sets (workout_id, exercise_id, position)
   where deleted_at is null;
@@ -104,8 +93,6 @@ create unique index workout_sets_unique_pos_idx
 create index workout_sets_workout_updated_idx on public.workout_sets (workout_id, updated_at);
 create index workout_sets_exercise_idx on public.workout_sets (exercise_id);
 
--- 6. Last-Write-Wins (LWW) conflict protection trigger (AC-02 & AC-13)
--- Prevents an out-of-order delayed sync packet with an older updated_at from overwriting newer server state.
 create or replace function public.enforce_last_write_wins()
 returns trigger
 language plpgsql
@@ -138,8 +125,6 @@ create trigger trg_workout_sets_lww
   before update on public.workout_sets
   for each row execute function public.enforce_last_write_wins();
 
--- 7. SQL View: exercise_progress (AC-06)
--- Uses security_invoker = true so caller RLS policies apply automatically.
 create or replace view public.exercise_progress
 with (security_invoker = true)
 as

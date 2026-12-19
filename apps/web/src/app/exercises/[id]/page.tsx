@@ -72,7 +72,6 @@ export default function ExerciseProgressPage() {
         </div>
       </div>
 
-      {/* Personal Records Summary Cards (AC-01 & AC-03) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
           <div className="flex items-center gap-2 text-xs text-amber-300">
@@ -85,7 +84,7 @@ export default function ExerciseProgressPage() {
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
           <div className="flex items-center gap-2 text-xs text-emerald-300">
-            <TrendingUp className="h-4 w-4" /> Орієнтовний 1ПМ (Epley)
+            <TrendingUp className="h-4 w-4" /> Орієнтовний 1ПМ
           </div>
           <div className="mt-2 text-2xl font-bold text-white">
             {pr.maxEstimated1RM} {exercise.weight_unit}
@@ -111,13 +110,11 @@ export default function ExerciseProgressPage() {
         </div>
       </div>
 
-      {/* Interactive Recharts graphs with PR markers */}
       <ExerciseProgressCharts
         series={series}
         weightUnit={exercise.weight_unit}
       />
 
-      {/* Responsive History Table / Mobile Cards */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
         <h2 className="mb-4 text-base font-semibold text-white">
           Історія сесій за вправою
@@ -160,12 +157,12 @@ export default function ExerciseProgressPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {point.isWeightRecord && (
                         <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-300">
-                          PR ваги
+                          Рекорд ваги
                         </span>
                       )}
                       {point.isVolumeRecord && (
                         <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs font-medium text-indigo-300">
-                          PR об&apos;єму
+                          Рекорд об&apos;єму
                         </span>
                       )}
                     </div>
@@ -187,7 +184,7 @@ export default function ExerciseProgressPage() {
                 <span className="text-xs text-slate-400">{point.date}</span>
                 {point.isWeightRecord && (
                   <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-                    PR ваги
+                    Рекорд ваги
                   </span>
                 )}
               </div>

@@ -1,9 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 
-/**
- * AC-03: Mobile вкладки «Тренування», «Історія», «Вправи», «Профіль»
- */
 export default function TabsLayout() {
   return (
     <Tabs

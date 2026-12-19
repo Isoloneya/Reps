@@ -53,7 +53,7 @@ export default function ProfileSyncTab() {
 
   async function handleResetPassword() {
     if (!email.trim()) {
-      setFeedback('Введіть email для скидання пароля');
+      setFeedback('Введіть електронну пошту для скидання пароля');
       return;
     }
     try {
@@ -83,9 +83,8 @@ export default function ProfileSyncTab() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Sync status card (AC-03 & AC-13) */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Стан синхронізації (Offline-First)</Text>
+        <Text style={styles.cardTitle}>Стан синхронізації</Text>
         <Text style={styles.metaLine}>
           Записів у черзі відправки: {pendingQueueCount}
         </Text>
@@ -118,16 +117,15 @@ export default function ProfileSyncTab() {
         </View>
       </View>
 
-      {/* Auth card (AC-11, AC-12, AC-13) */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Обліковий запис Supabase Auth</Text>
+        <Text style={styles.cardTitle}>Обліковий запис</Text>
         <Text style={styles.subText}>
-          Токен сесії зберігається у захищеному сховищі пристрою (SecureStore). Повторний вхід не видаляє локальні записи.
+          Токен сесії зберігається у захищеному сховищі пристрою. Повторний вхід не видаляє локальні записи.
         </Text>
 
         {userEmail ? (
           <View style={{ marginTop: 12 }}>
-            <Text style={styles.loggedEmail}>Ви увійшли як: {userEmail}</Text>
+            <Text style={styles.loggedEmail}>Активна сесія: {userEmail}</Text>
             <Pressable style={styles.secondaryBtn} onPress={signOut}>
               <Text style={styles.secondaryBtnText}>Вийти з акаунта</Text>
             </Pressable>
@@ -145,7 +143,7 @@ export default function ProfileSyncTab() {
             <TextInput
               value={email}
               onChangeText={setEmail}
-              placeholder="Email"
+              placeholder="Електронна пошта"
               placeholderTextColor="#64748b"
               autoCapitalize="none"
               keyboardType="email-address"

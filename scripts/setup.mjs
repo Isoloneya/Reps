@@ -13,10 +13,8 @@ const targets = [
 for (const target of targets) {
   if (!existsSync(target) && existsSync(envExample)) {
     copyFileSync(envExample, target);
-    console.log(`Created ${target} from .env.example`);
   }
 }
 
-console.log('Building @reps/shared...');
 execSync('npm run build --workspace=@reps/shared', { stdio: 'inherit' });
-console.log('Setup complete. Edit .env with your Supabase URL and Anon Key, then run `npm run web` or `npm run mobile`.');
+console.log('Початкове налаштування завершено.');

@@ -77,11 +77,10 @@ export default function ExercisesCatalogPage() {
           Каталог вправ
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Загальний каталог базових вправ та ваші власні рухи з особистими рекордами
+          Загальний каталог базових вправ та власні рухи з особистими рекордами
         </p>
       </div>
 
-      {/* Create custom exercise form (AC-03 & AC-05) */}
       <form
         onSubmit={handleCreate}
         className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
@@ -130,7 +129,6 @@ export default function ExercisesCatalogPage() {
         </div>
       </form>
 
-      {/* Muscle group filter pills */}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

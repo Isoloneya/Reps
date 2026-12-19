@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -34,6 +34,7 @@ export default function ActiveWorkoutScreen() {
     completeWorkoutSession,
   } = useMobileData();
 
+  const initializedRef = useRef(false);
   const [workoutId, setWorkoutId] = useState<string | null>(null);
   const [title, setTitle] = useState('Силове тренування');
   const [blocks, setBlocks] = useState<ExerciseSessionBlock[]>([]);
@@ -56,7 +57,32 @@ export default function ActiveWorkoutScreen() {
     return () => clearInterval(timer);
   }, [restRunning]);
 
+  function createBlockFromHistory(
+    exerciseId: string,
+    targetSets: number
+  ): ExerciseSessionBlock {
+    const prev = getPreviousExerciseSets(exerciseId, workouts, workoutSets);
+    const rows: MobileDraftSet[] = [];
+    for (let i = 0; i < targetSets; i++) {
+      const ref = prev[i] ?? prev[prev.length - 1];
+      rows.push({
+        id: `${exerciseId}-${i}-${Date.now()}`,
+        position: i + 1,
+        weightText: ref ? String(ref.weight) : '60',
+        repsText: ref ? String(ref.reps) : '8',
+        kind: ref ? ref.kind : 'working',
+        note: '',
+        isCompleted: false,
+        previousHint: ref ? `${ref.weight} кг × ${ref.reps}` : null,
+      });
+    }
+    return { exerciseId, rows };
+  }
+
   useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
     (async () => {
       const tpl = params.templateId
         ? templates.find((t) => t.id === params.templateId)
@@ -79,30 +105,7 @@ export default function ActiveWorkoutScreen() {
         setBlocks([createBlockFromHistory(exercises[0].id, 3)]);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function createBlockFromHistory(
-    exerciseId: string,
-    targetSets: number
-  ): ExerciseSessionBlock {
-    const prev = getPreviousExerciseSets(exerciseId, workouts, workoutSets);
-    const rows: MobileDraftSet[] = [];
-    for (let i = 0; i < targetSets; i++) {
-      const ref = prev[i] ?? prev[prev.length - 1];
-      rows.push({
-        id: `${exerciseId}-${i}-${Date.now()}`,
-        position: i + 1,
-        weightText: ref ? String(ref.weight) : '60',
-        repsText: ref ? String(ref.reps) : '8',
-        kind: ref ? ref.kind : 'working',
-        note: '',
-        isCompleted: false,
-        previousHint: ref ? `${ref.weight} кг × ${ref.reps}` : null,
-      });
-    }
-    return { exerciseId, rows };
-  }
+  });
 
   async function handleToggleComplete(
     exerciseId: string,

@@ -42,7 +42,6 @@ export default function StatsPage() {
     snapshot.workoutSets
   );
 
-  // Volume distribution by muscle group
   const exerciseMap = new Map(snapshot.exercises.map((e) => [e.id, e]));
   const volumeByGroup = new Map<MuscleGroup, number>();
   for (const s of workingSets) {

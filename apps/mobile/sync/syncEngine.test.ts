@@ -129,7 +129,7 @@ class MockRemoteTransport implements RemoteSyncTransport {
       throw new SessionExpiredError();
     }
     if (this.shouldFailNetwork) {
-      throw new Error('Network unreachable');
+      throw new Error('Мережа недоступна');
     }
     this.pushedOrder.push({ table, id: record.id });
     this.remoteTables[table].set(record.id, { ...record });
@@ -147,20 +147,19 @@ class MockRemoteTransport implements RemoteSyncTransport {
   }
 }
 
-describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
-  it('computes exponential retry backoff capped at 5 minutes', () => {
+describe('Модуль офлайн-синхронізації', () => {
+  it('обчислює зростаючу затримку повтору з обмеженням 5 хвилин', () => {
     expect(computeRetryBackoffMs(1)).toBe(2000);
     expect(computeRetryBackoffMs(2)).toBe(4000);
     expect(computeRetryBackoffMs(3)).toBe(8000);
     expect(computeRetryBackoffMs(20)).toBe(300_000);
   });
 
-  it('pushes workouts before workout_sets regardless of enqueue order', async () => {
+  it('відправляє тренування перед підходами незалежно від порядку в черзі', async () => {
     const storage = new InMemorySyncStorage();
     const transport = new MockRemoteTransport();
     const engine = new SyncEngine(storage, transport);
 
-    // Enqueue set first, workout second
     storage.enqueue('workout_sets', {
       id: 'set-1',
       workout_id: 'w-1',
@@ -185,7 +184,7 @@ describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
     ]);
   });
 
-  it('retains items in queue and schedules exponential backoff when offline', async () => {
+  it('зберігає записи в черзі та планує повтор при втраті мережі', async () => {
     const storage = new InMemorySyncStorage();
     const transport = new MockRemoteTransport();
     transport.shouldFailNetwork = true;
@@ -206,7 +205,6 @@ describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
     expect(queued.attempts).toBe(1);
     expect(queued.nextRetryAt).toBe(now + 2000);
 
-    // Once network recovers after retry window, item syncs cleanly
     transport.shouldFailNetwork = false;
     const res2 = await engine.runSyncCycle(now + 2500);
     expect(res2.status).toBe('synced');
@@ -214,12 +212,11 @@ describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
     expect(res2.pendingCount).toBe(0);
   });
 
-  it('resolves conflicts using Last-Write-Wins (updated_at)', async () => {
+  it('вирішує конфлікти змін за пізнішим часом оновлення', async () => {
     const storage = new InMemorySyncStorage();
     const transport = new MockRemoteTransport();
     const engine = new SyncEngine(storage, transport);
 
-    // Local has two sets: set-older (older than server) and set-newer (newer than server)
     await storage.applyRemoteRecord('workout_sets', {
       id: 'set-older',
       weight: 80,
@@ -259,11 +256,11 @@ describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
       'set-newer'
     );
 
-    expect(resolvedOlder?.weight).toBe(85); // Server won
-    expect(resolvedNewer?.weight).toBe(95); // Local won
+    expect(resolvedOlder?.weight).toBe(85);
+    expect(resolvedNewer?.weight).toBe(95);
   });
 
-  it('preserves local records on session expiry and syncs after re-authentication', async () => {
+  it('зберігає локальні записи при закінченні сесії та відправляє після входу', async () => {
     const storage = new InMemorySyncStorage();
     const transport = new MockRemoteTransport();
     transport.authenticated = false;
@@ -287,7 +284,7 @@ describe('Mobile Offline-First SyncEngine (AC-02, AC-06, AC-07, AC-13)', () => {
     ).toBe('real-user-uuid');
   });
 
-  it('detects corrupted local DB and recovers by re-downloading server data', async () => {
+  it('виявляє пошкодження локальної бази та відновлює дані із сервера', async () => {
     const storage = new InMemorySyncStorage();
     storage.healthy = false;
     const transport = new MockRemoteTransport();

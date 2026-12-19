@@ -64,7 +64,7 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              placeholder="athlete@example.com"
+              placeholder="Електронна пошта"
             />
           </div>
 

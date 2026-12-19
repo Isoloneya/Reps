@@ -26,9 +26,6 @@ export interface ExerciseProgressPoint {
   isVolumeRecord: boolean;
 }
 
-/**
- * Обчислення особистих рекордів (PR) для конкретної вправи за робочими виконаними підходами.
- */
 export function computePersonalRecords(
   exerciseId: string,
   sets: WorkoutSet[]
@@ -89,9 +86,6 @@ export function computePersonalRecords(
   return summary;
 }
 
-/**
- * Побудова часового ряду прогресу за вправою з позначками встановлення нових рекордів (AC-03).
- */
 export function buildExerciseProgressSeries(
   exerciseId: string,
   workouts: Workout[],
@@ -173,10 +167,6 @@ export function buildExerciseProgressSeries(
   return series;
 }
 
-/**
- * Повертає підходи попереднього завершеного тренування для конкретної вправи
- * (AC-01 п.4 та AC-03: підстановка й підказка значень минулого разу).
- */
 export function getPreviousExerciseSets(
   exerciseId: string,
   workouts: Workout[],
@@ -211,9 +201,6 @@ export function getPreviousExerciseSets(
   return [];
 }
 
-/**
- * AC-02 & AC-13: Вирішення конфліктів за правилом Last-Write-Wins (перемагає пізніший updated_at).
- */
 export function resolveLastWriteWins<T extends { updated_at: string }>(
   localRecord: T,
   remoteRecord: T
