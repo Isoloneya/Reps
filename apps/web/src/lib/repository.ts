@@ -49,82 +49,95 @@ export interface DashboardSnapshot {
   workoutSets: WorkoutSet[];
 }
 
+function buildLocalSnapshot(state: LocalStoreState): DashboardSnapshot {
+  const activeExercises = state.exercises.filter((e) => !e.deleted_at);
+  const activeTemplates = state.templates
+    .filter((t) => !t.deleted_at)
+    .map((t) => ({
+      ...t,
+      items: state.templateExercises
+        .filter((te) => te.template_id === t.id && !te.deleted_at)
+        .sort((a, b) => a.position - b.position),
+    }));
+  const activeWorkouts = state.workouts
+    .filter((w) => !w.deleted_at)
+    .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
+  const activeSets = state.workoutSets.filter((s) => !s.deleted_at);
+
+  return {
+    mode: 'local-demo',
+    user: state.user,
+    exercises: activeExercises,
+    templates: activeTemplates,
+    workouts: activeWorkouts,
+    workoutSets: activeSets,
+  };
+}
+
 export async function fetchDashboardSnapshot(): Promise<DashboardSnapshot> {
   const supabase = getSupabaseClient();
 
   if (!supabase || !isSupabaseConfigured()) {
-    const state = loadLocalStore();
-    const activeExercises = state.exercises.filter((e) => !e.deleted_at);
-    const activeTemplates = state.templates
-      .filter((t) => !t.deleted_at)
-      .map((t) => ({
-        ...t,
-        items: state.templateExercises
-          .filter((te) => te.template_id === t.id && !te.deleted_at)
-          .sort((a, b) => a.position - b.position),
-      }));
-    const activeWorkouts = state.workouts
-      .filter((w) => !w.deleted_at)
-      .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
-    const activeSets = state.workoutSets.filter((s) => !s.deleted_at);
-
-    return {
-      mode: 'local-demo',
-      user: state.user,
-      exercises: activeExercises,
-      templates: activeTemplates,
-      workouts: activeWorkouts,
-      workoutSets: activeSets,
-    };
+    return buildLocalSnapshot(loadLocalStore());
   }
 
-  const { data: authData } = await supabase.auth.getUser();
-  const user = authData.user
-    ? { id: authData.user.id, email: authData.user.email ?? '' }
-    : null;
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const user = authData.user
+      ? { id: authData.user.id, email: authData.user.email ?? '' }
+      : null;
 
-  const [exercisesRes, templatesRes, templateItemsRes, workoutsRes, setsRes] =
-    await Promise.all([
-      supabase.from('exercises').select('*').is('deleted_at', null).order('name'),
-      supabase
-        .from('templates')
-        .select('*')
-        .is('deleted_at', null)
-        .order('updated_at', { ascending: false }),
-      supabase
-        .from('template_exercises')
-        .select('*')
-        .is('deleted_at', null)
-        .order('position', { ascending: true }),
-      supabase
-        .from('workouts')
-        .select('*')
-        .is('deleted_at', null)
-        .order('started_at', { ascending: false }),
-      supabase
-        .from('workout_sets')
-        .select('*')
-        .is('deleted_at', null)
-        .order('position', { ascending: true }),
-    ]);
+    const [exercisesRes, templatesRes, templateItemsRes, workoutsRes, setsRes] =
+      await Promise.all([
+        supabase.from('exercises').select('*').is('deleted_at', null).order('name'),
+        supabase
+          .from('templates')
+          .select('*')
+          .is('deleted_at', null)
+          .order('updated_at', { ascending: false }),
+        supabase
+          .from('template_exercises')
+          .select('*')
+          .is('deleted_at', null)
+          .order('position', { ascending: true }),
+        supabase
+          .from('workouts')
+          .select('*')
+          .is('deleted_at', null)
+          .order('started_at', { ascending: false })
+          .limit(200),
+        supabase
+          .from('workout_sets')
+          .select('*')
+          .is('deleted_at', null)
+          .order('position', { ascending: true })
+          .limit(2000),
+      ]);
 
-  const templateItems = (templateItemsRes.data ?? []) as TemplateExercise[];
-  const templates = ((templatesRes.data ?? []) as Template[]).map((t) => ({
-    ...t,
-    items: templateItems.filter((item) => item.template_id === t.id),
-  }));
+    if (exercisesRes.error && workoutsRes.error) {
+      return buildLocalSnapshot(loadLocalStore());
+    }
 
-  return {
-    mode: 'supabase',
-    user,
-    exercises: (exercisesRes.data ?? []) as Exercise[],
-    templates,
-    workouts: (workoutsRes.data ?? []) as Workout[],
-    workoutSets: ((setsRes.data ?? []) as WorkoutSet[]).map((s) => ({
-      ...s,
-      weight: Number(s.weight),
-    })),
-  };
+    const templateItems = (templateItemsRes.data ?? []) as TemplateExercise[];
+    const templates = ((templatesRes.data ?? []) as Template[]).map((t) => ({
+      ...t,
+      items: templateItems.filter((item) => item.template_id === t.id),
+    }));
+
+    return {
+      mode: 'supabase',
+      user,
+      exercises: (exercisesRes.data ?? []) as Exercise[],
+      templates,
+      workouts: (workoutsRes.data ?? []) as Workout[],
+      workoutSets: ((setsRes.data ?? []) as WorkoutSet[]).map((s) => ({
+        ...s,
+        weight: Number(s.weight),
+      })),
+    };
+  } catch {
+    return buildLocalSnapshot(loadLocalStore());
+  }
 }
 
 export async function createCustomExercise(
