@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Reps",
+    "slug": "reps",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "reps",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "00000000-0000-4000-8000-000000000000"
+      }
+    }
+  }
+}
