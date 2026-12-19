@@ -36,16 +36,16 @@ export const SET_KIND_LABELS: Record<SetKind, string> = {
   warmup: 'Розминка',
 };
 
-export const uuidSchema = z.string().uuid('Некоректний UUID');
-export const isoDateTimeSchema = z.string().datetime({ offset: true }).or(
-  z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
-    message: 'Некоректний формат дати й часу',
-  })
-);
+export const uuidSchema = z.string().uuid('Некоректний ідентифікатор');
+export const isoDateTimeSchema = z
+  .string()
+  .datetime({ offset: true })
+  .or(
+    z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
+      message: 'Некоректний формат дати й часу',
+    })
+  );
 
-/**
- * AC-05: Вага від 0 до 1000, крок 0,25
- */
 export const weightSchema = z
   .number({ invalid_type_error: 'Введіть числове значення ваги' })
   .finite('Вага має бути скінченним числом')
@@ -55,27 +55,18 @@ export const weightSchema = z
     message: 'Вага повинна мати крок 0.25',
   });
 
-/**
- * AC-05: Повторення — ціле від 1 до 100
- */
 export const repsSchema = z
   .number({ invalid_type_error: 'Введіть кількість повторень' })
   .int('Кількість повторень має бути цілим числом')
   .min(1, 'Мінімум 1 повторення')
   .max(100, 'Максимум 100 повторень');
 
-/**
- * AC-05: Назва вправи — від 2 до 60 символів
- */
 export const exerciseNameSchema = z
   .string()
   .trim()
   .min(2, 'Назва вправи має містити щонайменше 2 символи')
   .max(60, 'Назва вправи не може перевищувати 60 символів');
 
-/**
- * AC-05: Назва шаблону — від 2 до 60 символів
- */
 export const templateNameSchema = z
   .string()
   .trim()
@@ -89,9 +80,6 @@ export const noteSchema = z
   .nullable()
   .optional();
 
-/**
- * Form input schemas (AC-03 & AC-05)
- */
 export const workoutSetInputSchema = z.object({
   weight: weightSchema,
   reps: repsSchema,
@@ -129,9 +117,6 @@ export const authCredentialsSchema = z.object({
 });
 export type AuthCredentialsInput = z.infer<typeof authCredentialsSchema>;
 
-/**
- * Database entity schemas (AC-04, snake_case)
- */
 export const exerciseSchema = z.object({
   id: uuidSchema,
   owner_id: uuidSchema.nullable(),
@@ -202,9 +187,6 @@ export const workoutSetSchema = z.object({
 });
 export type WorkoutSet = z.infer<typeof workoutSetSchema>;
 
-/**
- * Default global catalog exercises (shared across SQL seed, mobile offline seed, and web)
- */
 export const DEFAULT_EXERCISES: Exercise[] = [
   {
     id: '11111111-1111-4111-8111-111111111101',

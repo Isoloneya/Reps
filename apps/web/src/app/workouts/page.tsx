@@ -50,7 +50,7 @@ export default function WorkoutsHistoryPage() {
   const exerciseById = new Map(snapshot.exercises.map((e) => [e.id, e]));
 
   async function handleDelete(id: string) {
-    if (!window.confirm('Видалити тренування з історії (м’яке видалення)?')) {
+    if (!window.confirm('Видалити тренування з історії?')) {
       return;
     }
     await softDeleteWorkout(id);
@@ -86,7 +86,6 @@ export default function WorkoutsHistoryPage() {
         </div>
       </div>
 
-      {/* Quick start from templates */}
       {snapshot.templates.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {snapshot.templates.map((tpl) => (
@@ -114,7 +113,6 @@ export default function WorkoutsHistoryPage() {
         </div>
       )}
 
-      {/* Desktop Table (AC-03: таблиці на десктопі, картки на мобільних) */}
       <div className="hidden overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-800 bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
@@ -206,7 +204,6 @@ export default function WorkoutsHistoryPage() {
         </table>
       </div>
 
-      {/* Mobile Cards (AC-03: таблиці перетворюються на картки) */}
       <div className="grid gap-3 md:hidden">
         {snapshot.workouts.map((workout) => {
           const sets = setsByWorkout.get(workout.id) ?? [];

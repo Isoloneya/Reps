@@ -39,12 +39,12 @@ export default function ResetPasswordPage() {
       <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
         <h1 className="text-2xl font-bold text-white">Скидання пароля</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Ми надішлемо посилання для відновлення доступу на вашу електронну пошту (AC-12).
+          Посилання для відновлення доступу надійде на електронну пошту.
         </p>
 
         {sent ? (
           <div className="mt-5 rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-4 text-sm text-emerald-200">
-            Інструкції для скидання пароля надіслано на <strong>{email}</strong>.
+            Лист для скидання пароля надіслано на <strong>{email}</strong>.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-                placeholder="athlete@example.com"
+                placeholder="Електронна пошта"
               />
             </div>
             <button

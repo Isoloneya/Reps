@@ -1,9 +1,5 @@
 import type { SetKind, Workout, WorkoutSet } from '../schemas/index.js';
 
-/**
- * Розрахунок орієнтовного одноповторного максимуму (1RM) за формулою Epley:
- * 1RM = weight * (1 + reps / 30), для reps === 1 повертає точну вагу.
- */
 export function estimateOneRepMax(weight: number, reps: number): number {
   if (weight <= 0 || reps <= 0) {
     return 0;
@@ -14,10 +10,6 @@ export function estimateOneRepMax(weight: number, reps: number): number {
   return roundToTwo(weight * (1 + reps / 30));
 }
 
-/**
- * Тоннаж (об'єм) одного підходу: вага * повторення.
- * За замовчуванням розминочні підходи не враховуються у робочий об'єм.
- */
 export function calculateSetVolume(
   weight: number,
   reps: number,
@@ -33,9 +25,6 @@ export function calculateSetVolume(
   return roundToTwo(weight * reps);
 }
 
-/**
- * Сумарний робочий об'єм списку підходів (ігнорує видалені та невиконані підходи).
- */
 export function calculateWorkoutVolume(
   sets: Array<
     Pick<WorkoutSet, 'weight' | 'reps' | 'kind'> & {
@@ -62,9 +51,6 @@ export interface WeeklyVolumePoint {
   totalSets: number;
 }
 
-/**
- * Агрегація об'єму навантаження за ISO-тижнями (понеділок — неділя) для сторінки /stats.
- */
 export function aggregateWeeklyVolume(
   workouts: Workout[],
   sets: WorkoutSet[]

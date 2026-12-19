@@ -76,7 +76,6 @@ export function SetInputRow({
         </Text>
       </View>
 
-      {/* AC-03: Оптимізовано для швидкого вводу однією рукою великими полями */}
       <View style={styles.inputsRow}>
         <View style={styles.inputGroup}>
           <Text style={styles.fieldLabel}>Вага (кг)</Text>
@@ -108,7 +107,6 @@ export function SetInputRow({
           />
         </View>
 
-        {/* AC-05: Відмітка виконання блокується до виправлення некоректних значень */}
         <Pressable
           disabled={validationError !== null}
           onPress={onToggleCompleted}

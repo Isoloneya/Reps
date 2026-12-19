@@ -182,7 +182,6 @@ export function createDemoSeedState(): LocalStoreState {
   };
 
   const workoutSets: WorkoutSet[] = [
-    // Workout 1 (24.11)
     makeSet(workouts[0].id, BENCH_ID, 1, 50, 10, 'warmup', 'Розминка', workouts[0].updated_at),
     makeSet(workouts[0].id, BENCH_ID, 2, 80, 8, 'working', null, workouts[0].updated_at),
     makeSet(workouts[0].id, BENCH_ID, 3, 80, 8, 'working', null, workouts[0].updated_at),
@@ -192,14 +191,12 @@ export function createDemoSeedState(): LocalStoreState {
     makeSet(workouts[0].id, OHP_ID, 1, 47.5, 8, 'working', null, workouts[0].updated_at),
     makeSet(workouts[0].id, OHP_ID, 2, 47.5, 7, 'working', null, workouts[0].updated_at),
 
-    // Workout 2 (27.11)
     makeSet(workouts[1].id, SQUAT_ID, 1, 60, 8, 'warmup', null, workouts[1].updated_at),
     makeSet(workouts[1].id, SQUAT_ID, 2, 105, 6, 'working', null, workouts[1].updated_at),
     makeSet(workouts[1].id, SQUAT_ID, 3, 105, 6, 'working', null, workouts[1].updated_at),
     makeSet(workouts[1].id, RDL_ID, 1, 90, 8, 'working', null, workouts[1].updated_at),
     makeSet(workouts[1].id, RDL_ID, 2, 90, 8, 'working', null, workouts[1].updated_at),
 
-    // Workout 3 (01.12)
     makeSet(workouts[2].id, BENCH_ID, 1, 50, 10, 'warmup', null, workouts[2].updated_at),
     makeSet(workouts[2].id, BENCH_ID, 2, 82.5, 8, 'working', null, workouts[2].updated_at),
     makeSet(workouts[2].id, BENCH_ID, 3, 85, 7, 'working', 'Впевнено', workouts[2].updated_at),
@@ -209,23 +206,20 @@ export function createDemoSeedState(): LocalStoreState {
     makeSet(workouts[2].id, OHP_ID, 1, 50, 7, 'working', null, workouts[2].updated_at),
     makeSet(workouts[2].id, OHP_ID, 2, 50, 6, 'working', null, workouts[2].updated_at),
 
-    // Workout 4 (04.12)
-    makeSet(workouts[3].id, SQUAT_ID, 1, 110, 6, 'working', 'PR!', workouts[3].updated_at),
+    makeSet(workouts[3].id, SQUAT_ID, 1, 110, 6, 'working', 'Рекорд', workouts[3].updated_at),
     makeSet(workouts[3].id, SQUAT_ID, 2, 110, 6, 'working', null, workouts[3].updated_at),
     makeSet(workouts[3].id, SQUAT_ID, 3, 112.5, 5, 'working', null, workouts[3].updated_at),
     makeSet(workouts[3].id, RDL_ID, 1, 95, 8, 'working', null, workouts[3].updated_at),
     makeSet(workouts[3].id, RDL_ID, 2, 95, 8, 'working', null, workouts[3].updated_at),
 
-    // Workout 5 (09.12)
     makeSet(workouts[4].id, BENCH_ID, 1, 55, 8, 'warmup', null, workouts[4].updated_at),
     makeSet(workouts[4].id, BENCH_ID, 2, 87.5, 6, 'working', null, workouts[4].updated_at),
     makeSet(workouts[4].id, BENCH_ID, 3, 87.5, 6, 'working', null, workouts[4].updated_at),
-    makeSet(workouts[4].id, BENCH_ID, 4, 90, 5, 'working', 'Новий рекорд!', workouts[4].updated_at),
+    makeSet(workouts[4].id, BENCH_ID, 4, 90, 5, 'working', 'Новий рекорд', workouts[4].updated_at),
     makeSet(workouts[4].id, INCLINE_ID, 1, 30, 10, 'working', null, workouts[4].updated_at),
     makeSet(workouts[4].id, ROW_ID, 1, 75, 8, 'working', null, workouts[4].updated_at),
     makeSet(workouts[4].id, ROW_ID, 2, 75, 8, 'working', null, workouts[4].updated_at),
 
-    // Workout 6 (16.12)
     makeSet(workouts[5].id, BENCH_ID, 1, 60, 8, 'warmup', null, workouts[5].updated_at),
     makeSet(workouts[5].id, BENCH_ID, 2, 90, 6, 'working', null, workouts[5].updated_at),
     makeSet(workouts[5].id, BENCH_ID, 3, 92.5, 5, 'working', 'Особистий рекорд', workouts[5].updated_at),

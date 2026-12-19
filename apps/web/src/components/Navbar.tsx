@@ -34,7 +34,7 @@ export function Navbar() {
               Reps
             </span>
             <span className="ml-2 hidden rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300 sm:inline-block">
-              Strength Tracker
+              Силові тренування
             </span>
           </div>
         </Link>

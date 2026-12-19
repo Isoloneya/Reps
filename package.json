@@ -2,7 +2,7 @@
   "name": "reps",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline-first strength training tracker (Mobile Expo + Web Next.js + Supabase)",
+  "description": "Система обліку силових тренувань та аналізу прогресу",
   "workspaces": [
     "packages/*",
     "apps/*"

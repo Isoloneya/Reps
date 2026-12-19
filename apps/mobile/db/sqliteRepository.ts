@@ -366,8 +366,6 @@ export class SqliteRepository implements LocalSyncStorage {
     }
   }
 
-  // --- LocalSyncStorage methods ---
-
   async getPendingQueueItems(): Promise<SyncQueueItem[]> {
     const db = await getDb();
     const rows = await db.getAllAsync<{

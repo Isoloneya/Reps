@@ -10,11 +10,8 @@ import {
 } from './types';
 
 const BASE_BACKOFF_MS = 2_000;
-const MAX_BACKOFF_MS = 300_000; // 5 minutes
+const MAX_BACKOFF_MS = 300_000;
 
-/**
- * AC-06: Зростаюча затримка повтору (exponential backoff) при невдалій відправці.
- */
 export function computeRetryBackoffMs(attempts: number): number {
   const safeAttempt = Math.max(1, attempts);
   return Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * Math.pow(2, safeAttempt - 1));
@@ -38,11 +35,7 @@ export class SyncEngine {
     private readonly transport: RemoteSyncTransport
   ) {}
 
-  /**
-   * Повний цикл синхронізації: перевірка цілісності SQLite -> відправка черги (upsert) -> отримання змін із LWW.
-   */
   async runSyncCycle(nowMs = Date.now()): Promise<SyncCycleResult> {
-    // AC-13: Перевірка пошкодження локальної бази даних
     const healthy = await this.storage.checkIntegrity();
     if (!healthy) {
       return {
@@ -60,7 +53,6 @@ export class SyncEngine {
     const allQueue = await this.storage.getPendingQueueItems();
     const lastWatermark = await this.storage.getLastSyncWatermark();
 
-    // AC-13: Закінчення сесії — локальні записи зберігаються в черзі до повторного входу
     const authed = await this.transport.isAuthenticated();
     if (!authed) {
       return {
@@ -81,7 +73,6 @@ export class SyncEngine {
     let pushedCount = 0;
     let firstError: string | null = null;
 
-    // 1. Push local changes via idempotent upsert
     for (const item of dueItems) {
       try {
         await this.transport.upsertRecord(item.entityTable, item.payload);
@@ -133,7 +124,6 @@ export class SyncEngine {
       };
     }
 
-    // 2. Pull server changes updated after watermark & resolve conflicts via Last-Write-Wins (AC-02, AC-13)
     let pulledCount = 0;
     let conflictsResolved = 0;
     let maxObservedTimestamp = lastWatermark;
@@ -204,17 +194,11 @@ export class SyncEngine {
     };
   }
 
-  /**
-   * AC-13: Повторне завантаження даних із сервера після пошкодження локальної бази.
-   */
   async recoverCorruptedDatabase(): Promise<SyncCycleResult> {
     await this.storage.resetDatabase();
     return this.runSyncCycle();
   }
 
-  /**
-   * AC-13: Після повторного входу прив'язує локально створені тренування до користувача й запускає синхронізацію.
-   */
   async onSessionRestored(userId: string): Promise<SyncCycleResult> {
     await this.storage.reassignLocalUserRecords(userId);
     return this.runSyncCycle();

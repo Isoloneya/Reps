@@ -1,8 +1,3 @@
--- ============================================================================
--- Migration 0003: Seed Global Exercise Catalog
--- Matches DEFAULT_EXERCISES UUIDs in @reps/shared for seamless offline sync
--- ============================================================================
-
 insert into public.exercises (id, owner_id, name, muscle_group, weight_unit, is_custom, updated_at)
 values
   ('11111111-1111-4111-8111-111111111101', null, 'Жим штанги лежачи', 'chest', 'kg', false, '2026-01-01T00:00:00.000Z'),

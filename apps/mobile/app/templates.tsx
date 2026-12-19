@@ -50,7 +50,7 @@ export default function MobileTemplatesScreen() {
       <TextInput
         value={name}
         onChangeText={setName}
-        placeholder="Наприклад: День А — База"
+        placeholder="Назва шаблону"
         placeholderTextColor="#64748b"
         style={styles.input}
       />

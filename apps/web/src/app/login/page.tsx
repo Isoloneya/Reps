@@ -78,8 +78,8 @@ export default function LoginPage() {
         <div className="mb-5">
           <span className="inline-block rounded-full bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-300">
             {mode === 'supabase'
-              ? 'Supabase Auth підключено'
-              : 'Локальний демо-режим'}
+              ? 'Хмарну синхронізацію підключено'
+              : 'Локальний режим'}
           </span>
           <h1 className="mt-3 text-2xl font-bold text-white">Вхід у Reps</h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -106,7 +106,7 @@ export default function LoginPage() {
                 onClick={handleDeleteAccount}
                 className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-900/50"
               >
-                Видалити акаунт (AC-11)
+                Видалити акаунт
               </button>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              placeholder="you@example.com"
+              placeholder="Електронна пошта"
             />
           </div>
 

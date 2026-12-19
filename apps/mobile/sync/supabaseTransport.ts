@@ -20,15 +20,13 @@ export class SupabaseSyncTransport implements RemoteSyncTransport {
   ): Promise<void> {
     const client = getMobileSupabaseClient();
     if (!client) {
-      throw new Error('Supabase не налаштовано (режим офлайн)');
+      throw new Error('Хмарне підключення не налаштовано');
     }
 
-    // Strip local-only SQLite flags before sending to PostgreSQL
     const cleanPayload = { ...record };
     delete cleanPayload.is_synced;
 
     if (table === 'exercises' && cleanPayload.is_custom === false) {
-      // AC-12: Користувач не редагує загальний каталог вправ
       return;
     }
 
@@ -53,7 +51,7 @@ export class SupabaseSyncTransport implements RemoteSyncTransport {
   ): Promise<SyncableRecord[]> {
     const client = getMobileSupabaseClient();
     if (!client) {
-      throw new Error('Supabase не налаштовано (режим офлайн)');
+      throw new Error('Хмарне підключення не налаштовано');
     }
 
     let query = client
