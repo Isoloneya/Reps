@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="620" rx="18" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Top Navbar -->
+  <rect x="0" y="0" width="980" height="58" rx="18" fill="#090d1a"/>
+  <rect x="24" y="14" width="32" height="32" rx="9" fill="#4f46e5"/>
+  <text x="40" y="36" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="17" font-weight="800" text-anchor="middle">R</text>
+  <text x="68" y="36" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Reps</text>
+  <rect x="122" y="19" width="110" height="22" rx="11" fill="#1e1b4b" stroke="#4338ca"/>
+  <text x="177" y="34" fill="#a5b4fc" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Offline-First</text>
+
+  <!-- Active Workout Header -->
+  <rect x="28" y="76" width="924" height="74" rx="14" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="101" fill="#34d399" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="700">● АКТИВНЕ ТРЕНУВАННЯ (ШАБЛОН)</text>
+  <text x="48" y="130" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="22" font-weight="800">Верх тіла — Сила</text>
+  <rect x="758" y="93" width="174" height="40" rx="10" fill="#059669"/>
+  <text x="845" y="118" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700" text-anchor="middle">✓ Завершити тренування</text>
+
+  <!-- Rest Timer Bar -->
+  <rect x="28" y="164" width="924" height="66" rx="14" fill="#1e1b4b" stroke="#4f46e5"/>
+  <text x="52" y="188" fill="#a5b4fc" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="700">ТАЙМЕР ВІДПОЧИНКУ</text>
+  <text x="52" y="216" fill="#ffffff" font-family="Consolas, monospace" font-size="24" font-weight="800">01:24</text>
+  <rect x="650" y="181" width="52" height="32" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="676" y="201" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12" text-anchor="middle">60с</text>
+  <rect x="710" y="181" width="52" height="32" rx="8" fill="#312e81" stroke="#6366f1"/>
+  <text x="736" y="201" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">90с</text>
+  <rect x="770" y="181" width="56" height="32" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="798" y="201" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12" text-anchor="middle">120с</text>
+  <rect x="836" y="181" width="96" height="32" rx="8" fill="#4f46e5"/>
+  <text x="884" y="201" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">⏸ Пауза</text>
+
+  <!-- Exercise Card: Bench Press -->
+  <rect x="28" y="246" width="924" height="346" rx="16" fill="#0f172a" stroke="#1e293b"/>
+  <text x="50" y="280" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Жим штанги лежачи</text>
+  <text x="50" y="300" fill="#818cf8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Груди • Одиниця ваги: kg</text>
+  <rect x="802" y="262" width="128" height="32" rx="8" fill="#020617" stroke="#334155"/>
+  <text x="866" y="282" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">+ Додати підхід</text>
+
+  <!-- Set 1: Warmup Completed -->
+  <rect x="48" y="318" width="884" height="62" rx="12" fill="#052e23" stroke="#10b981"/>
+  <rect x="64" y="334" width="32" height="30" rx="7" fill="#064e3b"/>
+  <text x="80" y="354" fill="#a7f3d0" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">#1</text>
+  <rect x="110" y="334" width="102" height="30" rx="7" fill="#451a03"/>
+  <text x="161" y="354" fill="#fcd34d" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Розминка</text>
+  <text x="232" y="354" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Минулого разу: 60 кг × 8</text>
+  <rect x="450" y="330" width="110" height="38" rx="9" fill="#020617" stroke="#10b981"/>
+  <text x="505" y="355" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">60 кг</text>
+  <rect x="576" y="330" width="100" height="38" rx="9" fill="#020617" stroke="#10b981"/>
+  <text x="626" y="355" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">8 повт.</text>
+  <text x="700" y="354" fill="#cbd5e1" font-family="Segoe UI, Inter, sans-serif" font-size="12">«Легко»</text>
+  <rect x="872" y="330" width="42" height="38" rx="10" fill="#10b981"/>
+  <text x="893" y="355" fill="#022c22" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="900" text-anchor="middle">✓</text>
+
+  <!-- Set 2: Working Completed -->
+  <rect x="48" y="392" width="884" height="62" rx="12" fill="#052e23" stroke="#10b981"/>
+  <rect x="64" y="408" width="32" height="30" rx="7" fill="#064e3b"/>
+  <text x="80" y="428" fill="#a7f3d0" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">#2</text>
+  <rect x="110" y="408" width="102" height="30" rx="7" fill="#1e1b4b"/>
+  <text x="161" y="428" fill="#a5b4fc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Робочий</text>
+  <text x="232" y="428" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Минулого разу: 90 кг × 6</text>
+  <rect x="450" y="404" width="110" height="38" rx="9" fill="#020617" stroke="#10b981"/>
+  <text x="505" y="429" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">92.5 кг</text>
+  <rect x="576" y="404" width="100" height="38" rx="9" fill="#020617" stroke="#10b981"/>
+  <text x="626" y="429" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">6 повт.</text>
+  <text x="700" y="428" fill="#fbbf24" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">★ Новий PR!</text>
+  <rect x="872" y="404" width="42" height="38" rx="10" fill="#10b981"/>
+  <text x="893" y="429" fill="#022c22" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="900" text-anchor="middle">✓</text>
+
+  <!-- Set 3: Invalid step validation demo (AC-05) -->
+  <rect x="48" y="466" width="884" height="86" rx="12" fill="#2e0914" stroke="#f43f5e"/>
+  <rect x="64" y="482" width="32" height="30" rx="7" fill="#4c0519"/>
+  <text x="80" y="502" fill="#fecdd3" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">#3</text>
+  <rect x="110" y="482" width="102" height="30" rx="7" fill="#1e1b4b"/>
+  <text x="161" y="502" fill="#a5b4fc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Робочий</text>
+  <text x="232" y="502" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Минулого разу: 92.5 кг × 5</text>
+  <rect x="450" y="478" width="110" height="38" rx="9" fill="#4c0519" stroke="#f43f5e"/>
+  <text x="505" y="503" fill="#fecdd3" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">92.3 кг</text>
+  <rect x="576" y="478" width="100" height="38" rx="9" fill="#020617" stroke="#334155"/>
+  <text x="626" y="503" fill="#ffffff" font-family="Segoe UI, Inter, sans-serif" font-size="16" font-weight="700" text-anchor="middle">5 повт.</text>
+  <rect x="872" y="478" width="42" height="38" rx="10" fill="#1e293b"/>
+  <text x="893" y="503" fill="#475569" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700" text-anchor="middle">✓</text>
+  <text x="64" y="538" fill="#fda4af" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="600">⚠ Вага повинна мати крок 0.25 (відмітка виконання заблокована — AC-05)</text>
+</svg>
