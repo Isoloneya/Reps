@@ -1,0 +1,22 @@
+{
+  "name": "reps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first strength training tracker (Mobile Expo + Web Next.js + Supabase)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "web": "npm run dev --workspace=@reps/web",
+    "mobile": "npm run start --workspace=@reps/mobile",
+    "build": "npm run build --workspace=@reps/shared && npm run build --workspace=@reps/web",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspace=@reps/shared && npm run typecheck --workspace=@reps/web && npm run typecheck --workspace=@reps/mobile"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
