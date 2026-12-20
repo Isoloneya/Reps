@@ -45,6 +45,9 @@ create table public.template_exercises (
   constraint template_exercises_target_sets_chk check (target_sets between 1 and 20)
 );
 
+create index template_exercises_template_id_idx on public.template_exercises (template_id);
+create index template_exercises_exercise_id_idx on public.template_exercises (exercise_id);
+
 create unique index template_exercises_unique_pos_idx
   on public.template_exercises (template_id, position)
   where deleted_at is null;
@@ -64,6 +67,7 @@ create table public.workouts (
 
 create index workouts_user_updated_idx on public.workouts (user_id, updated_at);
 create index workouts_user_started_idx on public.workouts (user_id, started_at desc);
+create index workouts_template_id_idx on public.workouts (template_id);
 
 create table public.workout_sets (
   id uuid primary key default gen_random_uuid(),
@@ -96,6 +100,7 @@ create index workout_sets_exercise_idx on public.workout_sets (exercise_id);
 create or replace function public.enforce_last_write_wins()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   if new.updated_at < old.updated_at then
