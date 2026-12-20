@@ -23,7 +23,7 @@ import {
 import { getMobileSupabaseClient } from './supabaseClient';
 import { SupabaseSyncTransport } from './supabaseTransport';
 import { SyncEngine } from './syncEngine';
-import type { SyncCycleResult } from './types';
+import type { SyncCycleResult, SyncQueueItem } from './types';
 
 const transport = new SupabaseSyncTransport();
 const syncEngine = new SyncEngine(mobileRepository, transport);
@@ -36,14 +36,18 @@ interface MobileDataContextValue {
   templates: Array<Template & { items: TemplateExercise[] }>;
   workouts: Array<Workout & { is_synced: boolean }>;
   workoutSets: WorkoutSet[];
+  pendingQueueItems: SyncQueueItem[];
   pendingQueueCount: number;
   lastSyncResult: SyncCycleResult | null;
   syncing: boolean;
+  pickedExerciseId: string | null;
+  setPickedExerciseId: (exerciseId: string | null) => void;
   refreshLocalData: () => Promise<void>;
   triggerSync: () => Promise<void>;
   recoverDatabase: () => Promise<void>;
   createExercise: (input: ExerciseInput) => Promise<Exercise>;
   createTemplate: (input: TemplateInput) => Promise<Template>;
+  deleteTemplate: (templateId: string) => Promise<void>;
   startWorkoutSession: (
     title: string,
     templateId: string | null
@@ -55,7 +59,9 @@ interface MobileDataContextValue {
     position: number;
     input: WorkoutSetInput;
   }) => Promise<WorkoutSet>;
+  deleteWorkoutSet: (setId: string) => Promise<void>;
   completeWorkoutSession: (workoutId: string) => Promise<void>;
+  deleteWorkoutSession: (workoutId: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -81,10 +87,13 @@ export function MobileDataProvider({
     Array<Workout & { is_synced: boolean }>
   >([]);
   const [workoutSets, setWorkoutSets] = useState<WorkoutSet[]>([]);
-  const [pendingQueueCount, setPendingQueueCount] = useState(0);
+  const [pendingQueueItems, setPendingQueueItems] = useState<SyncQueueItem[]>(
+    []
+  );
   const [lastSyncResult, setLastSyncResult] =
     useState<SyncCycleResult | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [pickedExerciseId, setPickedExerciseId] = useState<string | null>(null);
 
   const refreshLocalData = useCallback(async () => {
     const [exList, tplList, wList, sList, queue] = await Promise.all([
@@ -98,7 +107,7 @@ export function MobileDataProvider({
     setTemplates(tplList);
     setWorkouts(wList);
     setWorkoutSets(sList);
-    setPendingQueueCount(queue.length);
+    setPendingQueueItems(queue);
   }, []);
 
   const triggerSync = useCallback(async () => {
@@ -162,6 +171,15 @@ export function MobileDataProvider({
     [userId, refreshLocalData, triggerSync]
   );
 
+  const deleteTemplate = useCallback(
+    async (templateId: string) => {
+      await mobileRepository.softDeleteTemplate(templateId);
+      await refreshLocalData();
+      void triggerSync();
+    },
+    [refreshLocalData, triggerSync]
+  );
+
   const startWorkoutSession = useCallback(
     async (title: string, templateId: string | null) => {
       const w = await mobileRepository.startWorkout({
@@ -191,9 +209,27 @@ export function MobileDataProvider({
     [refreshLocalData, triggerSync]
   );
 
+  const deleteWorkoutSet = useCallback(
+    async (setId: string) => {
+      await mobileRepository.softDeleteWorkoutSet(setId);
+      await refreshLocalData();
+      void triggerSync();
+    },
+    [refreshLocalData, triggerSync]
+  );
+
   const completeWorkoutSession = useCallback(
     async (workoutId: string) => {
       await mobileRepository.finishWorkout(workoutId);
+      await refreshLocalData();
+      void triggerSync();
+    },
+    [refreshLocalData, triggerSync]
+  );
+
+  const deleteWorkoutSession = useCallback(
+    async (workoutId: string) => {
+      await mobileRepository.softDeleteWorkout(workoutId);
       await refreshLocalData();
       void triggerSync();
     },
@@ -280,17 +316,23 @@ export function MobileDataProvider({
       templates,
       workouts,
       workoutSets,
-      pendingQueueCount,
+      pendingQueueItems,
+      pendingQueueCount: pendingQueueItems.length,
       lastSyncResult,
       syncing,
+      pickedExerciseId,
+      setPickedExerciseId,
       refreshLocalData,
       triggerSync,
       recoverDatabase,
       createExercise,
       createTemplate,
+      deleteTemplate,
       startWorkoutSession,
       recordWorkoutSet,
+      deleteWorkoutSet,
       completeWorkoutSession,
+      deleteWorkoutSession,
       signIn,
       signUp,
       sendPasswordReset,
@@ -305,17 +347,21 @@ export function MobileDataProvider({
       templates,
       workouts,
       workoutSets,
-      pendingQueueCount,
+      pendingQueueItems,
       lastSyncResult,
       syncing,
+      pickedExerciseId,
       refreshLocalData,
       triggerSync,
       recoverDatabase,
       createExercise,
       createTemplate,
+      deleteTemplate,
       startWorkoutSession,
       recordWorkoutSet,
+      deleteWorkoutSet,
       completeWorkoutSession,
+      deleteWorkoutSession,
       signIn,
       signUp,
       sendPasswordReset,

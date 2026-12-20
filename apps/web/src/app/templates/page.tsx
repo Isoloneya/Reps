@@ -6,16 +6,20 @@ import {
   MUSCLE_GROUP_LABELS,
   templateInputSchema,
 } from '@reps/shared';
-import { Play, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import {
   createWorkoutTemplate,
   fetchDashboardSnapshot,
   softDeleteTemplate,
+  updateWorkoutTemplate,
   type DashboardSnapshot,
 } from '@/lib/repository';
 
 export default function TemplatesPage() {
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(
+    null
+  );
   const [name, setName] = useState('');
   const [items, setItems] = useState<
     Array<{ exercise_id: string; target_sets: number }>
@@ -58,7 +62,28 @@ export default function TemplatesPage() {
     ]);
   }
 
-  async function handleCreateTemplate(e: React.FormEvent) {
+  function startEditTemplate(
+    tpl: DashboardSnapshot['templates'][number]
+  ): void {
+    setEditingTemplateId(tpl.id);
+    setName(tpl.name);
+    setItems(
+      tpl.items.map((item) => ({
+        exercise_id: item.exercise_id,
+        target_sets: item.target_sets,
+      }))
+    );
+    setError(null);
+  }
+
+  function cancelEditTemplate(): void {
+    setEditingTemplateId(null);
+    setName('');
+    setItems([]);
+    setError(null);
+  }
+
+  async function handleSaveTemplate(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
@@ -78,9 +103,12 @@ export default function TemplatesPage() {
     }
 
     try {
-      await createWorkoutTemplate(parsed.data);
-      setName('');
-      setItems([]);
+      if (editingTemplateId) {
+        await updateWorkoutTemplate(editingTemplateId, parsed.data);
+      } else {
+        await createWorkoutTemplate(parsed.data);
+      }
+      cancelEditTemplate();
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Помилка збереження');
@@ -90,6 +118,9 @@ export default function TemplatesPage() {
   async function handleDelete(id: string) {
     if (!window.confirm('Видалити шаблон тренування?')) return;
     await softDeleteTemplate(id);
+    if (editingTemplateId === id) {
+      cancelEditTemplate();
+    }
     await load();
   }
 
@@ -100,17 +131,30 @@ export default function TemplatesPage() {
           Шаблони тренувань
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Створіть тренувальні програми для миттєвого старту із підстановкою попередніх робочих ваг
+          Створіть або відредагуйте тренувальні програми для старту із підстановкою попередніх робочих ваг
         </p>
       </div>
 
       <form
-        onSubmit={handleCreateTemplate}
+        onSubmit={handleSaveTemplate}
         className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
       >
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-300">
-          Новий шаблон тренування
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-300">
+            {editingTemplateId
+              ? 'Редагування шаблону'
+              : 'Новий шаблон тренування'}
+          </h2>
+          {editingTemplateId && (
+            <button
+              type="button"
+              onClick={cancelEditTemplate}
+              className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" /> Скасувати
+            </button>
+          )}
+        </div>
 
         {error && (
           <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200">
@@ -206,7 +250,7 @@ export default function TemplatesPage() {
           type="submit"
           className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
         >
-          Зберегти шаблон
+          {editingTemplateId ? 'Оновити шаблон' : 'Зберегти шаблон'}
         </button>
       </form>
 
@@ -219,14 +263,24 @@ export default function TemplatesPage() {
             <div>
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-lg font-bold text-white">{tpl.name}</h3>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(tpl.id)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-950/40 hover:text-rose-300"
-                  title="Видалити шаблон"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => startEditTemplate(tpl)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    title="Редагувати шаблон"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(tpl.id)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-950/40 hover:text-rose-300"
+                    title="Видалити шаблон"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               <ul className="mt-3 space-y-1.5 text-sm text-slate-300">

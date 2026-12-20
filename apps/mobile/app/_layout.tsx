@@ -20,8 +20,16 @@ export default function RootLayout() {
           options={{ title: 'Активне тренування' }}
         />
         <Stack.Screen
+          name="workout/pick-exercise"
+          options={{ title: 'Вибір вправи' }}
+        />
+        <Stack.Screen
           name="templates"
           options={{ title: 'Шаблони тренувань' }}
+        />
+        <Stack.Screen
+          name="sync-status"
+          options={{ title: 'Стан синхронізації' }}
         />
         <Stack.Screen
           name="exercise/[id]"

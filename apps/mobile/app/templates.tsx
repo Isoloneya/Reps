@@ -13,7 +13,8 @@ import { useMobileData } from '../sync/mobileSessionContext';
 
 export default function MobileTemplatesScreen() {
   const router = useRouter();
-  const { exercises, createTemplate } = useMobileData();
+  const { exercises, templates, createTemplate, deleteTemplate } =
+    useMobileData();
   const [name, setName] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -41,11 +42,44 @@ export default function MobileTemplatesScreen() {
     }
 
     await createTemplate(parsed.data);
-    router.back();
+    setName('');
+    setSelectedIds([]);
   }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {templates.length > 0 && (
+        <View style={styles.existingSection}>
+          <Text style={styles.sectionHeader}>Збережені шаблони</Text>
+          {templates.map((tpl) => (
+            <View key={tpl.id} style={styles.tplCard}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.tplTitle}>{tpl.name}</Text>
+                <Text style={styles.tplSub}>Вправ: {tpl.items.length}</Text>
+              </View>
+              <Pressable
+                style={styles.startBtn}
+                onPress={() =>
+                  router.push({
+                    pathname: '/workout/active',
+                    params: { templateId: tpl.id },
+                  })
+                }
+              >
+                <Text style={styles.startText}>Старт</Text>
+              </Pressable>
+              <Pressable
+                style={styles.delBtn}
+                onPress={() => void deleteTemplate(tpl.id)}
+              >
+                <Text style={styles.delText}>✕</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <Text style={styles.sectionHeader}>Створити новий шаблон</Text>
       <Text style={styles.label}>Назва шаблону (2–60 символів)</Text>
       <TextInput
         value={name}
@@ -82,6 +116,40 @@ export default function MobileTemplatesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#020617' },
   content: { padding: 16, paddingBottom: 40 },
+  existingSection: { marginBottom: 22 },
+  sectionHeader: {
+    color: '#ffffff',
+    fontSize: 17,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  tplCard: {
+    backgroundColor: '#0f172a',
+    borderColor: '#1e293b',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 13,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tplTitle: { color: '#f8fafc', fontSize: 15, fontWeight: '700' },
+  tplSub: { color: '#94a3b8', fontSize: 12, marginTop: 2 },
+  startBtn: {
+    backgroundColor: '#10b981',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  startText: { color: '#022c22', fontWeight: '800', fontSize: 13 },
+  delBtn: {
+    backgroundColor: '#3b0a14',
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  delText: { color: '#fda4af', fontWeight: '800', fontSize: 13 },
   label: { color: '#cbd5e1', fontSize: 13, fontWeight: '600', marginBottom: 8 },
   input: {
     backgroundColor: '#0f172a',

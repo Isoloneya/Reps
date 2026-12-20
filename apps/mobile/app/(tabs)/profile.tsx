@@ -8,10 +8,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { authCredentialsSchema } from '@reps/shared';
 import { useMobileData } from '../../sync/mobileSessionContext';
 
 export default function ProfileSyncTab() {
+  const router = useRouter();
   const {
     userEmail,
     pendingQueueCount,
@@ -106,6 +108,15 @@ export default function ProfileSyncTab() {
           >
             <Text style={styles.btnText}>
               {syncing ? 'Синхронізація...' : 'Синхронізувати зараз'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={() => router.push('/sync-status')}
+          >
+            <Text style={styles.secondaryBtnText}>
+              Переглянути чергу синхронізації
             </Text>
           </Pressable>
 

@@ -1,10 +1,16 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { calculateWorkoutVolume } from '@reps/shared';
 import { useMobileData } from '../../sync/mobileSessionContext';
 
 export default function HistoryTab() {
-  const { workouts, workoutSets } = useMobileData();
+  const { workouts, workoutSets, deleteWorkoutSession } = useMobileData();
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -41,6 +47,12 @@ export default function HistoryTab() {
               <View style={styles.statsRow}>
                 <Text style={styles.statLabel}>Підходів: {sets.length}</Text>
                 <Text style={styles.volumeText}>Об&apos;єм: {volume} кг</Text>
+                <Pressable
+                  onPress={() => void deleteWorkoutSession(workout.id)}
+                  style={styles.deleteBtn}
+                >
+                  <Text style={styles.deleteText}>Видалити</Text>
+                </Pressable>
               </View>
             </View>
           );
@@ -86,6 +98,7 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: 12,
     paddingTop: 10,
     borderTopColor: '#1e293b',
@@ -93,4 +106,11 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: '#cbd5e1', fontSize: 13 },
   volumeText: { color: '#34d399', fontSize: 13, fontWeight: '700' },
+  deleteBtn: {
+    backgroundColor: '#3b0a14',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  deleteText: { color: '#fda4af', fontSize: 11, fontWeight: '700' },
 });
