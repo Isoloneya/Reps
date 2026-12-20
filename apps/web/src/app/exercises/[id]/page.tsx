@@ -4,24 +4,34 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  buildExerciseProgressSeries,
   computePersonalRecords,
   MUSCLE_GROUP_LABELS,
+  type ExerciseProgressPoint,
 } from '@reps/shared';
 import { ArrowLeft, Award, Flame, TrendingUp, Trophy } from 'lucide-react';
 import { ExerciseProgressCharts } from '@/components/ExerciseProgressCharts';
 import {
   fetchDashboardSnapshot,
+  fetchExerciseProgressSeries,
   type DashboardSnapshot,
 } from '@/lib/repository';
 
 export default function ExerciseProgressPage() {
   const params = useParams<{ id: string }>();
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [series, setSeries] = useState<ExerciseProgressPoint[]>([]);
 
   useEffect(() => {
-    fetchDashboardSnapshot().then(setSnapshot);
-  }, []);
+    fetchDashboardSnapshot().then(async (snap) => {
+      setSnapshot(snap);
+      const pts = await fetchExerciseProgressSeries(
+        params.id,
+        snap.workouts,
+        snap.workoutSets
+      );
+      setSeries(pts);
+    });
+  }, [params.id]);
 
   if (!snapshot) {
     return (
@@ -47,11 +57,6 @@ export default function ExerciseProgressPage() {
   }
 
   const pr = computePersonalRecords(exercise.id, snapshot.workoutSets);
-  const series = buildExerciseProgressSeries(
-    exercise.id,
-    snapshot.workouts,
-    snapshot.workoutSets
-  );
 
   return (
     <div className="space-y-6">

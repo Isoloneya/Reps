@@ -10,12 +10,15 @@ import {
   estimateOneRepMax,
   MUSCLE_GROUP_LABELS,
   SET_KIND_LABELS,
+  workoutSetInputSchema,
   type WorkoutSet,
 } from '@reps/shared';
-import { ArrowLeft, Award, Trash2 } from 'lucide-react';
+import { ArrowLeft, Award, Check, Pencil, Trash2, X } from 'lucide-react';
 import {
   fetchDashboardSnapshot,
   softDeleteWorkout,
+  softDeleteWorkoutSet,
+  updateWorkoutSetById,
   type DashboardSnapshot,
 } from '@/lib/repository';
 
@@ -23,9 +26,18 @@ export default function WorkoutDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [editingSetId, setEditingSetId] = useState<string | null>(null);
+  const [editWeight, setEditWeight] = useState('');
+  const [editReps, setEditReps] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+
+  async function load() {
+    const snap = await fetchDashboardSnapshot();
+    setSnapshot(snap);
+  }
 
   useEffect(() => {
-    fetchDashboardSnapshot().then(setSnapshot);
+    load();
   }, []);
 
   if (!snapshot) {
@@ -65,11 +77,46 @@ export default function WorkoutDetailPage() {
   const exerciseMap = new Map(snapshot.exercises.map((e) => [e.id, e]));
   const totalVolume = calculateWorkoutVolume(sets);
 
-  async function handleDelete() {
+  async function handleDeleteWorkout() {
     if (!workout) return;
     if (!window.confirm('Видалити це тренування?')) return;
     await softDeleteWorkout(workout.id);
     router.push('/workouts');
+  }
+
+  function beginEditSet(s: WorkoutSet) {
+    setEditingSetId(s.id);
+    setEditWeight(String(s.weight));
+    setEditReps(String(s.reps));
+    setEditError(null);
+  }
+
+  async function saveSetEdit(s: WorkoutSet) {
+    setEditError(null);
+    const parsed = workoutSetInputSchema.safeParse({
+      weight: Number(editWeight.replace(',', '.')),
+      reps: Number(editReps),
+      kind: s.kind,
+      note: s.note,
+      is_completed: s.is_completed,
+    });
+
+    if (!parsed.success) {
+      setEditError(
+        parsed.error.issues[0]?.message ?? 'Некоректні значення підходу'
+      );
+      return;
+    }
+
+    await updateWorkoutSetById(s.id, parsed.data);
+    setEditingSetId(null);
+    await load();
+  }
+
+  async function handleDeleteSet(setId: string) {
+    if (!window.confirm('Видалити цей підхід?')) return;
+    await softDeleteWorkoutSet(setId);
+    await load();
   }
 
   return (
@@ -102,13 +149,19 @@ export default function WorkoutDetailPage() {
           </div>
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={handleDeleteWorkout}
             className="flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-950/30 px-3.5 py-2.5 text-xs font-medium text-rose-300 hover:bg-rose-900/50"
           >
             <Trash2 className="h-4 w-4" /> Видалити
           </button>
         </div>
       </div>
+
+      {editError && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-xs text-rose-200">
+          {editError}
+        </div>
+      )}
 
       <div className="space-y-4">
         {Array.from(grouped.entries()).map(([exerciseId, exSets]) => {
@@ -147,12 +200,14 @@ export default function WorkoutDetailPage() {
                   const isPrSet =
                     s.id === pr.maxWeightSetId ||
                     s.id === pr.maxEstimated1RMSetId;
+                  const isEditing = editingSetId === s.id;
+
                   return (
                     <div
                       key={s.id}
                       className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-semibold text-slate-300">
                           {s.position}
                         </span>
@@ -165,12 +220,50 @@ export default function WorkoutDetailPage() {
                         >
                           {SET_KIND_LABELS[s.kind]}
                         </span>
-                        <span className="font-semibold text-white">
-                          {s.weight} кг × {s.reps} повт.
-                        </span>
+
+                        {isEditing ? (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              step="0.25"
+                              value={editWeight}
+                              onChange={(e) => setEditWeight(e.target.value)}
+                              className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-center text-xs text-white"
+                            />
+                            <span className="text-xs text-slate-400">кг ×</span>
+                            <input
+                              type="number"
+                              step="1"
+                              value={editReps}
+                              onChange={(e) => setEditReps(e.target.value)}
+                              className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-center text-xs text-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => saveSetEdit(s)}
+                              className="rounded-lg bg-emerald-600 p-1 text-white"
+                              title="Зберегти"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingSetId(null)}
+                              className="rounded-lg bg-slate-800 p-1 text-slate-300"
+                              title="Скасувати"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="font-semibold text-white">
+                            {s.weight} кг × {s.reps} повт.
+                          </span>
+                        )}
+
                         {isPrSet && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-300">
-                            <Award className="h-3.5 w-3.5" /> PR
+                            <Award className="h-3.5 w-3.5" /> Рекорд
                           </span>
                         )}
                         {s.note && (
@@ -180,7 +273,7 @@ export default function WorkoutDetailPage() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-4 text-xs text-slate-400">
+                      <div className="flex items-center gap-3 text-xs text-slate-400">
                         <span>
                           1ПМ: {estimateOneRepMax(s.weight, s.reps)} кг
                         </span>
@@ -188,6 +281,22 @@ export default function WorkoutDetailPage() {
                           Об&apos;єм:{' '}
                           {calculateSetVolume(s.weight, s.reps, s.kind)} кг
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => beginEditSet(s)}
+                          className="rounded p-1 text-slate-400 hover:text-white"
+                          title="Редагувати підхід"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSet(s.id)}
+                          className="rounded p-1 text-slate-400 hover:text-rose-400"
+                          title="Видалити підхід"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
                   );

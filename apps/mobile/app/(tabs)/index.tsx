@@ -17,7 +17,6 @@ export default function HomeWorkoutTab() {
     pendingQueueCount,
     syncing,
     lastSyncResult,
-    triggerSync,
     recoverDatabase,
   } = useMobileData();
 
@@ -27,7 +26,7 @@ export default function HomeWorkoutTab() {
         pendingCount={pendingQueueCount}
         syncing={syncing}
         lastResult={lastSyncResult}
-        onSyncPress={triggerSync}
+        onSyncPress={() => router.push('/sync-status')}
         onRecoverPress={recoverDatabase}
       />
 

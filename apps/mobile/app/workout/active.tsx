@@ -29,8 +29,11 @@ export default function ActiveWorkoutScreen() {
     templates,
     workouts,
     workoutSets,
+    pickedExerciseId,
+    setPickedExerciseId,
     startWorkoutSession,
     recordWorkoutSet,
+    deleteWorkoutSet,
     completeWorkoutSession,
   } = useMobileData();
 
@@ -38,7 +41,6 @@ export default function ActiveWorkoutScreen() {
   const [workoutId, setWorkoutId] = useState<string | null>(null);
   const [title, setTitle] = useState('Силове тренування');
   const [blocks, setBlocks] = useState<ExerciseSessionBlock[]>([]);
-  const [showPicker, setShowPicker] = useState(false);
 
   const [restSec, setRestSec] = useState(90);
   const [restRunning, setRestRunning] = useState(false);
@@ -107,6 +109,17 @@ export default function ActiveWorkoutScreen() {
     })();
   });
 
+  useEffect(() => {
+    if (!pickedExerciseId) return;
+    setBlocks((prev) => {
+      if (prev.some((b) => b.exerciseId === pickedExerciseId)) {
+        return prev;
+      }
+      return [...prev, createBlockFromHistory(pickedExerciseId, 3)];
+    });
+    setPickedExerciseId(null);
+  });
+
   async function handleToggleComplete(
     exerciseId: string,
     row: MobileDraftSet
@@ -149,6 +162,21 @@ export default function ActiveWorkoutScreen() {
       setRestSec(90);
       setRestRunning(true);
     }
+  }
+
+  async function handleRemoveLastSet(block: ExerciseSessionBlock) {
+    const last = block.rows[block.rows.length - 1];
+    if (!last || block.rows.length <= 1) return;
+    if (last.id.length === 36) {
+      await deleteWorkoutSet(last.id);
+    }
+    setBlocks((prev) =>
+      prev.map((b) =>
+        b.exerciseId !== block.exerciseId
+          ? b
+          : { ...b, rows: b.rows.slice(0, -1) }
+      )
+    );
   }
 
   async function handleFinish() {
@@ -248,71 +276,56 @@ export default function ActiveWorkoutScreen() {
               />
             ))}
 
-            <Pressable
-              style={styles.addSetBtn}
-              onPress={() =>
-                setBlocks((prev) =>
-                  prev.map((b) => {
-                    if (b.exerciseId !== block.exerciseId) return b;
-                    const last = b.rows[b.rows.length - 1];
-                    return {
-                      ...b,
-                      rows: [
-                        ...b.rows,
-                        {
-                          id: `${b.exerciseId}-${b.rows.length + 1}-${Date.now()}`,
-                          position: b.rows.length + 1,
-                          weightText: last?.weightText ?? '60',
-                          repsText: last?.repsText ?? '8',
-                          kind: 'working',
-                          note: '',
-                          isCompleted: false,
-                          previousHint: last?.previousHint ?? null,
-                        },
-                      ],
-                    };
-                  })
-                )
-              }
-            >
-              <Text style={styles.addSetText}>+ Додати підхід</Text>
-            </Pressable>
+            <View style={styles.setButtonsRow}>
+              <Pressable
+                style={[styles.addSetBtn, { flex: 1 }]}
+                onPress={() =>
+                  setBlocks((prev) =>
+                    prev.map((b) => {
+                      if (b.exerciseId !== block.exerciseId) return b;
+                      const last = b.rows[b.rows.length - 1];
+                      return {
+                        ...b,
+                        rows: [
+                          ...b.rows,
+                          {
+                            id: `${b.exerciseId}-${b.rows.length + 1}-${Date.now()}`,
+                            position: b.rows.length + 1,
+                            weightText: last?.weightText ?? '60',
+                            repsText: last?.repsText ?? '8',
+                            kind: 'working',
+                            note: '',
+                            isCompleted: false,
+                            previousHint: last?.previousHint ?? null,
+                          },
+                        ],
+                      };
+                    })
+                  )
+                }
+              >
+                <Text style={styles.addSetText}>+ Додати підхід</Text>
+              </Pressable>
+
+              {block.rows.length > 1 && (
+                <Pressable
+                  style={styles.removeSetBtn}
+                  onPress={() => handleRemoveLastSet(block)}
+                >
+                  <Text style={styles.removeSetText}>Видалити</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         );
       })}
 
       <Pressable
         style={styles.pickExBtn}
-        onPress={() => setShowPicker((v) => !v)}
+        onPress={() => router.push('/workout/pick-exercise')}
       >
-        <Text style={styles.pickExText}>
-          {showPicker ? 'Сховати каталог вправ' : '+ Обрати ще вправу'}
-        </Text>
+        <Text style={styles.pickExText}>+ Обрати вправу з каталогу</Text>
       </Pressable>
-
-      {showPicker && (
-        <View style={styles.pickerList}>
-          {exercises.map((ex) => (
-            <Pressable
-              key={ex.id}
-              style={styles.pickerItem}
-              onPress={() => {
-                if (!blocks.some((b) => b.exerciseId === ex.id)) {
-                  setBlocks((prev) => [
-                    ...prev,
-                    createBlockFromHistory(ex.id, 3),
-                  ]);
-                }
-                setShowPicker(false);
-              }}
-            >
-              <Text style={{ color: '#f8fafc', fontWeight: '600' }}>
-                {ex.name}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
     </ScrollView>
   );
 }
@@ -348,6 +361,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 10,
   },
+  setButtonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
   addSetBtn: {
     backgroundColor: '#1e293b',
     borderRadius: 12,
@@ -355,6 +372,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addSetText: { color: '#c7d2fe', fontWeight: '700', fontSize: 13 },
+  removeSetBtn: {
+    backgroundColor: '#3b0a14',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  removeSetText: { color: '#fda4af', fontWeight: '700', fontSize: 13 },
   pickExBtn: {
     borderColor: '#4f46e5',
     borderWidth: 1,
@@ -363,16 +388,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickExText: { color: '#818cf8', fontWeight: '700', fontSize: 15 },
-  pickerList: {
-    marginTop: 10,
-    backgroundColor: '#0f172a',
-    borderRadius: 14,
-    padding: 8,
-  },
-  pickerItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderBottomColor: '#1e293b',
-    borderBottomWidth: 1,
-  },
 });

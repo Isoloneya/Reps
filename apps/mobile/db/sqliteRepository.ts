@@ -353,6 +353,47 @@ export class SqliteRepository implements LocalSyncStorage {
     }
   }
 
+  async softDeleteTemplate(templateId: string): Promise<void> {
+    const db = await getDb();
+    const now = new Date().toISOString();
+    await db.runAsync(
+      `UPDATE templates SET deleted_at = ?, updated_at = ?, is_synced = 0 WHERE id = ?`,
+      [now, now, templateId]
+    );
+    const updatedTpl = await this.getRecordById('templates', templateId);
+    if (updatedTpl) {
+      await enqueueChange(db, 'templates', templateId, updatedTpl);
+    }
+
+    const items = await db.getAllAsync<{ id: string }>(
+      `SELECT id FROM template_exercises WHERE template_id = ? AND deleted_at IS NULL`,
+      [templateId]
+    );
+    for (const item of items) {
+      await db.runAsync(
+        `UPDATE template_exercises SET deleted_at = ?, updated_at = ?, is_synced = 0 WHERE id = ?`,
+        [now, now, item.id]
+      );
+      const updatedItem = await this.getRecordById('template_exercises', item.id);
+      if (updatedItem) {
+        await enqueueChange(db, 'template_exercises', item.id, updatedItem);
+      }
+    }
+  }
+
+  async softDeleteWorkoutSet(setId: string): Promise<void> {
+    const db = await getDb();
+    const now = new Date().toISOString();
+    await db.runAsync(
+      `UPDATE workout_sets SET deleted_at = ?, updated_at = ?, is_synced = 0 WHERE id = ?`,
+      [now, now, setId]
+    );
+    const updatedSet = await this.getRecordById('workout_sets', setId);
+    if (updatedSet) {
+      await enqueueChange(db, 'workout_sets', setId, updatedSet);
+    }
+  }
+
   async softDeleteWorkout(workoutId: string): Promise<void> {
     const db = await getDb();
     const now = new Date().toISOString();
@@ -363,6 +404,21 @@ export class SqliteRepository implements LocalSyncStorage {
     const updated = await this.getRecordById('workouts', workoutId);
     if (updated) {
       await enqueueChange(db, 'workouts', workoutId, updated);
+    }
+
+    const sets = await db.getAllAsync<{ id: string }>(
+      `SELECT id FROM workout_sets WHERE workout_id = ? AND deleted_at IS NULL`,
+      [workoutId]
+    );
+    for (const s of sets) {
+      await db.runAsync(
+        `UPDATE workout_sets SET deleted_at = ?, updated_at = ?, is_synced = 0 WHERE id = ?`,
+        [now, now, s.id]
+      );
+      const updatedSet = await this.getRecordById('workout_sets', s.id);
+      if (updatedSet) {
+        await enqueueChange(db, 'workout_sets', s.id, updatedSet);
+      }
     }
   }
 

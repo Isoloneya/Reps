@@ -1,13 +1,18 @@
 import {
+  buildExerciseProgressSeries,
   exerciseInputSchema,
+  roundToTwo,
   templateInputSchema,
+  workoutSetInputSchema,
   type Exercise,
   type ExerciseInput,
+  type ExerciseProgressPoint,
   type Template,
   type TemplateExercise,
   type TemplateInput,
   type Workout,
   type WorkoutSet,
+  type WorkoutSetInput,
 } from '@reps/shared';
 import {
   createDemoSeedState,
@@ -47,6 +52,20 @@ export interface DashboardSnapshot {
   templates: Array<Template & { items: TemplateExercise[] }>;
   workouts: Workout[];
   workoutSets: WorkoutSet[];
+}
+
+export interface ExerciseProgressViewRow {
+  user_id: string;
+  exercise_id: string;
+  exercise_name: string;
+  muscle_group: string;
+  workout_id: string;
+  started_at: string;
+  workout_date: string;
+  max_weight: number;
+  estimated_1rm: number;
+  session_volume: number;
+  working_sets_count: number;
 }
 
 function buildLocalSnapshot(state: LocalStoreState): DashboardSnapshot {
@@ -137,6 +156,78 @@ export async function fetchDashboardSnapshot(): Promise<DashboardSnapshot> {
     };
   } catch {
     return buildLocalSnapshot(loadLocalStore());
+  }
+}
+
+export async function fetchExerciseProgressSeries(
+  exerciseId: string,
+  fallbackWorkouts: Workout[],
+  fallbackSets: WorkoutSet[]
+): Promise<ExerciseProgressPoint[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase || !isSupabaseConfigured()) {
+    return buildExerciseProgressSeries(
+      exerciseId,
+      fallbackWorkouts,
+      fallbackSets
+    );
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('exercise_progress')
+      .select('*')
+      .eq('exercise_id', exerciseId)
+      .order('started_at', { ascending: true });
+
+    if (error || !data) {
+      return buildExerciseProgressSeries(
+        exerciseId,
+        fallbackWorkouts,
+        fallbackSets
+      );
+    }
+
+    const rows = data as ExerciseProgressViewRow[];
+    let runningMaxWeight = 0;
+    let runningMax1RM = 0;
+    let runningMaxVolume = 0;
+
+    return rows.map((row) => {
+      const maxWeight = roundToTwo(Number(row.max_weight));
+      const bestEstimated1RM = roundToTwo(Number(row.estimated_1rm));
+      const sessionVolume = roundToTwo(Number(row.session_volume));
+
+      const isWeightRecord = maxWeight > runningMaxWeight && maxWeight > 0;
+      const is1RMRecord = bestEstimated1RM > runningMax1RM && bestEstimated1RM > 0;
+      const isVolumeRecord = sessionVolume > runningMaxVolume && sessionVolume > 0;
+
+      if (isWeightRecord) runningMaxWeight = maxWeight;
+      if (is1RMRecord) runningMax1RM = bestEstimated1RM;
+      if (isVolumeRecord) runningMaxVolume = sessionVolume;
+
+      const iso = String(row.workout_date ?? row.started_at).slice(0, 10);
+      const [, month, day] = iso.split('-');
+
+      return {
+        workoutId: row.workout_id,
+        date: iso,
+        dateLabel: `${day}.${month}`,
+        maxWeight,
+        bestEstimated1RM,
+        sessionVolume,
+        setsCount: Number(row.working_sets_count),
+        isWeightRecord,
+        is1RMRecord,
+        isVolumeRecord,
+      };
+    });
+  } catch {
+    return buildExerciseProgressSeries(
+      exerciseId,
+      fallbackWorkouts,
+      fallbackSets
+    );
   }
 }
 
@@ -251,6 +342,67 @@ export async function createWorkoutTemplate(
   return template;
 }
 
+export async function updateWorkoutTemplate(
+  templateId: string,
+  input: TemplateInput
+): Promise<void> {
+  const parsed = templateInputSchema.parse(input);
+  const now = new Date().toISOString();
+  const supabase = getSupabaseClient();
+
+  if (!supabase) {
+    const state = loadLocalStore();
+    state.templates = state.templates.map((t) =>
+      t.id === templateId ? { ...t, name: parsed.name, updated_at: now } : t
+    );
+    state.templateExercises = state.templateExercises.map((te) =>
+      te.template_id === templateId && !te.deleted_at
+        ? { ...te, deleted_at: now, updated_at: now }
+        : te
+    );
+    const nextItems: TemplateExercise[] = parsed.exercises.map((item, idx) => ({
+      id: crypto.randomUUID(),
+      template_id: templateId,
+      exercise_id: item.exercise_id,
+      position: idx + 1,
+      target_sets: item.target_sets,
+      updated_at: now,
+      deleted_at: null,
+    }));
+    state.templateExercises.push(...nextItems);
+    saveLocalStore(state);
+    return;
+  }
+
+  const { error: tErr } = await supabase
+    .from('templates')
+    .update({ name: parsed.name, updated_at: now })
+    .eq('id', templateId);
+  if (tErr) throw new Error(tErr.message);
+
+  const { error: delErr } = await supabase
+    .from('template_exercises')
+    .update({ deleted_at: now, updated_at: now })
+    .eq('template_id', templateId)
+    .is('deleted_at', null);
+  if (delErr) throw new Error(delErr.message);
+
+  const nextItems: TemplateExercise[] = parsed.exercises.map((item, idx) => ({
+    id: crypto.randomUUID(),
+    template_id: templateId,
+    exercise_id: item.exercise_id,
+    position: idx + 1,
+    target_sets: item.target_sets,
+    updated_at: now,
+    deleted_at: null,
+  }));
+
+  const { error: insErr } = await supabase
+    .from('template_exercises')
+    .insert(nextItems);
+  if (insErr) throw new Error(insErr.message);
+}
+
 export async function softDeleteTemplate(templateId: string): Promise<void> {
   const now = new Date().toISOString();
   const supabase = getSupabaseClient();
@@ -268,6 +420,13 @@ export async function softDeleteTemplate(templateId: string): Promise<void> {
     saveLocalStore(state);
     return;
   }
+
+  const { error: itemsErr } = await supabase
+    .from('template_exercises')
+    .update({ deleted_at: now, updated_at: now })
+    .eq('template_id', templateId)
+    .is('deleted_at', null);
+  if (itemsErr) throw new Error(itemsErr.message);
 
   const { error } = await supabase
     .from('templates')
@@ -365,6 +524,67 @@ export async function saveCompletedWorkout(params: {
   return workout;
 }
 
+export async function updateWorkoutSetById(
+  setId: string,
+  input: WorkoutSetInput
+): Promise<void> {
+  const parsed = workoutSetInputSchema.parse(input);
+  const now = new Date().toISOString();
+  const supabase = getSupabaseClient();
+
+  if (!supabase) {
+    const state = loadLocalStore();
+    state.workoutSets = state.workoutSets.map((s) =>
+      s.id === setId
+        ? {
+            ...s,
+            weight: parsed.weight,
+            reps: parsed.reps,
+            kind: parsed.kind,
+            note: parsed.note ?? null,
+            is_completed: parsed.is_completed,
+            updated_at: now,
+          }
+        : s
+    );
+    saveLocalStore(state);
+    return;
+  }
+
+  const { error } = await supabase
+    .from('workout_sets')
+    .update({
+      weight: parsed.weight,
+      reps: parsed.reps,
+      kind: parsed.kind,
+      note: parsed.note ?? null,
+      is_completed: parsed.is_completed,
+      updated_at: now,
+    })
+    .eq('id', setId);
+  if (error) throw new Error(error.message);
+}
+
+export async function softDeleteWorkoutSet(setId: string): Promise<void> {
+  const now = new Date().toISOString();
+  const supabase = getSupabaseClient();
+
+  if (!supabase) {
+    const state = loadLocalStore();
+    state.workoutSets = state.workoutSets.map((s) =>
+      s.id === setId ? { ...s, deleted_at: now, updated_at: now } : s
+    );
+    saveLocalStore(state);
+    return;
+  }
+
+  const { error } = await supabase
+    .from('workout_sets')
+    .update({ deleted_at: now, updated_at: now })
+    .eq('id', setId);
+  if (error) throw new Error(error.message);
+}
+
 export async function softDeleteWorkout(workoutId: string): Promise<void> {
   const now = new Date().toISOString();
   const supabase = getSupabaseClient();
@@ -382,6 +602,13 @@ export async function softDeleteWorkout(workoutId: string): Promise<void> {
     saveLocalStore(state);
     return;
   }
+
+  const { error: setsErr } = await supabase
+    .from('workout_sets')
+    .update({ deleted_at: now, updated_at: now })
+    .eq('workout_id', workoutId)
+    .is('deleted_at', null);
+  if (setsErr) throw new Error(setsErr.message);
 
   const { error } = await supabase
     .from('workouts')
@@ -433,6 +660,32 @@ export async function requestPasswordReset(email: string): Promise<void> {
     redirectTo,
   });
   if (error) throw new Error(error.message);
+}
+
+export async function updateRecoveredPassword(
+  newPassword: string
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return;
+  }
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw new Error(error.message);
+}
+
+export function subscribePasswordRecovery(onRecovery: () => void): () => void {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return () => {};
+  }
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      onRecovery();
+    }
+  });
+  return () => {
+    data.subscription.unsubscribe();
+  };
 }
 
 export async function signOutUser(): Promise<void> {
